@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新闻联播汇总 · 2026-12-03 · 预览</title>
+<style>
+  :root {
+    --bg:#0e1116; --panel:#151a21; --panel2:#1b212a; --line:#262e39;
+    --fg:#e6e9ee; --dim:#9aa5b4; --mid:#c3ccd8;
+    --accent:#6ea8fe; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f5f7fa; --panel:#fff; --panel2:#f0f3f7; --line:#e2e8f0;
+             --fg:#1a2230; --dim:#667085; --mid:#344054; --accent:#2563eb; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .wrap { max-width:860px; margin:0 auto; padding:32px 20px 80px; }
+  header h1 { font-size:24px; margin:0 0 6px; letter-spacing:.5px; }
+  .sub { color:var(--dim); font-size:13px; }
+  .notice { margin:18px 0 26px; padding:12px 14px; border:1px dashed var(--line);
+             border-radius:10px; color:var(--dim); font-size:13px; background:var(--panel); }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:0 0 28px; }
+  .stat { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .stat b { display:block; font-size:22px; color:var(--accent); font-weight:600; }
+  .stat span { font-size:12px; color:var(--dim); }
+  h2 { font-size:15px; letter-spacing:2px; color:var(--dim); font-weight:600;
+        margin:34px 0 14px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+           padding:18px 20px; margin-bottom:14px; }
+  .meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--dim); }
+  .tts-btn { margin:0; background:var(--panel2); border:1px solid var(--line); color:var(--dim);
+              border-radius:99px; padding:2px 10px; font-size:11px; cursor:pointer; line-height:1.6; }
+  .tts-btn:hover { color:var(--accent); border-color:var(--accent); }
+  .card.speaking { outline:2px solid var(--accent); outline-offset:2px; }
+  #tts-bar { position:sticky; top:0; z-index:9; display:flex; gap:8px; align-items:center;
+              flex-wrap:wrap; background:var(--panel); border:1px solid var(--line);
+              border-radius:12px; padding:8px 12px; margin:0 0 18px; font-size:12px; color:var(--dim); }
+  #tts-bar button { background:var(--panel2); border:1px solid var(--line); color:var(--mid);
+                     border-radius:99px; padding:3px 12px; font-size:12px; cursor:pointer; }
+  #tts-bar button:hover { color:var(--accent); border-color:var(--accent); }
+  #tts-bar select { background:var(--panel2); border:1px solid var(--line); color:var(--mid);
+                     border-radius:8px; padding:2px 6px; font-size:12px; }
+  #tts-status { color:var(--accent); }
+  .audio-card { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+                 padding:14px 16px; margin:0 0 18px; }
+  .audio-head { font-size:14px; font-weight:600; margin-bottom:10px; }
+  .audio-card audio { width:100%; height:36px; }
+  .audio-sub { font-size:12px; color:var(--dim); margin-top:8px; }
+  .no { font-family:ui-monospace,Consolas,monospace; color:var(--accent); }
+  .badge { padding:2px 8px; border-radius:99px; font-size:11px; border:1px solid transparent; }
+  .s-high { background:rgba(74,222,128,.12); color:var(--ok); border-color:rgba(74,222,128,.25); }
+  .s-mid  { background:rgba(251,191,36,.12); color:var(--warn); border-color:rgba(251,191,36,.25); }
+  .s-low, .s-noise { background:rgba(148,163,184,.12); color:var(--dim); border-color:var(--line); }
+  .a-in   { background:rgba(110,168,254,.14); color:var(--accent); }
+  .a-watch{ background:rgba(251,191,36,.10); color:var(--warn); }
+  .a-out  { background:rgba(248,113,113,.12); color:var(--bad); }
+  .a-none { background:var(--panel2); color:var(--dim); }
+  .src { margin-left:auto; color:var(--dim); text-decoration:none; }
+  .src:hover { color:var(--accent); }
+  .card h3 { font-size:17px; margin:10px 0 10px; line-height:1.5; }
+  .brief { margin:0 0 12px; color:var(--mid); }
+  details { border-top:1px dashed var(--line); padding-top:10px; }
+  summary { cursor:pointer; color:var(--accent); font-size:13px; outline:none; }
+  .layers { display:grid; gap:8px; margin:12px 0; }
+  .layer { background:var(--panel2); border-radius:9px; padding:9px 12px; }
+  .layer b { color:var(--accent); font-size:12px; margin-right:8px; }
+  .layer p { display:inline; margin:0; color:var(--mid); font-size:14px; }
+  .against, .falsify { font-size:13px; color:var(--dim); margin:6px 0; }
+  .against b, .falsify b { color:var(--warn); margin-right:8px; }
+  ul.rest { list-style:none; padding:0; margin:0; }
+  ul.rest li { display:flex; gap:10px; align-items:baseline; padding:9px 4px;
+                border-bottom:1px solid var(--line); font-size:14px; }
+  .kind { font-size:11px; color:var(--dim); background:var(--panel2);
+           padding:1px 6px; border-radius:4px; flex:none; }
+  ul.rest .t { flex:1; color:var(--mid); }
+  ul.rest .len { flex:none; color:var(--dim); font-size:12px; }
+  /* ---- 资金面 ---- */
+  .caliber { font-size:11px; font-weight:400; letter-spacing:0; color:var(--dim);
+              border:1px solid var(--line); border-radius:99px; padding:1px 8px; margin-left:8px; }
+  .flow { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:720px) { .grid2 { grid-template-columns:1fr; } }
+  .flow .stat b { font-size:19px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px;
+            padding:14px 16px; margin-bottom:12px; }
+  .panel h4 { margin:0 0 8px; font-size:13px; color:var(--dim); font-weight:600; }
+  table.flow-t { width:100%; border-collapse:collapse; font-size:13px; }
+  table.flow-t th { text-align:right; color:var(--dim); font-weight:500; padding:4px 6px; font-size:12px; }
+  table.flow-t th:first-child, table.flow-t td:first-child { text-align:left; }
+  table.flow-t td { padding:5px 6px; text-align:right; color:var(--mid);
+                     border-top:1px solid var(--line); font-variant-numeric:tabular-nums; }
+  .up { color:#ef4444; } .down { color:#22c55e; }
+  table.flow-t td.up { color:#ef4444; } table.flow-t td.down { color:#22c55e; }
+  table.flow-t { table-layout:fixed; }
+  table.flow-t th:nth-child(1), table.flow-t td:nth-child(1) { width:52%; }
+  .sector h3 { display:flex; align-items:center; gap:10px; }
+  .stocks { width:100%; border-collapse:collapse; font-size:13px; margin-top:6px; }
+  .stocks th { text-align:left; color:var(--dim); font-weight:500; font-size:12px;
+                padding:6px 6px; border-bottom:1px solid var(--line); }
+  .stocks td { padding:7px 6px; border-bottom:1px solid var(--line); color:var(--mid);
+                font-variant-numeric:tabular-nums; }
+  .stocks tr:last-child td { border-bottom:none; }
+  .dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; }
+  .d-green { background:#22c55e; } .d-amber { background:#f59e0b; } .d-red { background:#ef4444; }
+  .links a { color:var(--dim); text-decoration:none; margin-right:8px; font-size:12px; }
+  .links a:hover { color:var(--accent); }
+  footer { margin-top:40px; padding-top:18px; border-top:1px solid var(--line);
+            color:var(--dim); font-size:12px; line-height:1.9; }
+  @media (max-width:600px) { .stats { grid-template-columns:repeat(2,1fr); } .flow { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>新闻联播 · 每日汇总</h1>
+    <div class="sub">2026-12-03 ｜ 数据源：央视网《新闻联播》 ｜
+      <a href="index.html" style="color:var(--accent);text-decoration:none">往期归档 →</a></div>
+  </header>
+
+  <div class="notice">
+    条目与正文为真实抓取；解读由模型生成，逐条通过 G1/G2/G3/G5 闸门，未通过者不出现在页面。排序尚未接入，当前按播出顺序排列。
+  </div>
+
+  <div id="tts-bar">
+    <button id="tts-all" type="button">▶ 连续播放</button>
+    <button id="tts-stop" type="button">■ 停止</button>
+    <span id="tts-status"></span>
+    <span style="margin-left:auto;font-size:11px;color:var(--dim)">每条简报独立音频 · 神经网络语音</span>
+  </div>
+
+  
+
+  <div class="stats" style="">
+    <div class="stat"><b>21</b><span>处理单元</span></div>
+    <div class="stat"><b>10</b><span>独立新闻</span></div>
+    <div class="stat"><b>11</b><span>快讯子条</span></div>
+    <div class="stat"><b>6,801</b><span>正文总字数</span></div>
+  </div>
+
+  
+
+  <h2>今日解读</h2>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#01</span>
+          <span class="badge s-mid">信号 中</span>
+          <span class="badge a-watch">观察</span>
+          <span class="len">1600字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/01.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEElscbdnTqSQIAlsB26RI261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>【勇毅前行开新局——2026年中国经济回望】加快建设先进制造业集群 拓展中国制造新优势</h3>
+        <p class="brief">2026年，国家通过集群竞赛遴选、动态优胜劣汰深化三级格局，国家级先进制造业集群已实现重点产业链全域贯通。安徽智能网联新能源汽车集群4000家企业协同布局，徐州工程机械集群160多万台设备接入同一工业互联网平台，故障率下降四成。集群集聚近2000家国家级创新载体、累计培育2500多家绿色工厂。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>以“十五五”开局为节点，把先进制造业集群从产业提法上升为制造业整体跃迁的引擎表述。</p></div>
+            <div class="layer"><b>权力</b><p>《新闻联播》系列报道开篇，借总书记考察与全国先进制造业大会指示定调，与既有制造强国目标一致。</p></div>
+            <div class="layer"><b>兑现</b><p>有集群竞赛遴选、动态优胜劣汰机制和三级发展格局，但未给出资金额度、考核名单与具体标准。</p></div>
+            <div class="layer"><b>商业</b><p>偏供给端，集群内企业协同与配套服务受益，普通人可承接研发外包、配套服务与运维岗位。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能集群竞赛与动态淘汰只停留在机制表述，企业间上下游脱节的老问题短期难改。</p>
+          <p class="falsify"><b>证伪条件</b>若后续没有集群遴选名单、资金安排或考核细则落地，这条判断就是错的。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#02</span>
+          <span class="badge s-low">信号 弱</span>
+          <span class="badge a-watch">观察</span>
+          <span class="len">240字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/02.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEF9qeWzRxFCEjvlsOk9dm261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>携手推动构建人类命运共同体——习近平主席复信“读懂中国之友”引发与会嘉宾热烈反响</h3>
+        <p class="brief">习近平主席复信“读懂中国之友”引发与会嘉宾热烈反响。嘉宾表示复信展示中国携手世界推动构建人类命运共同体的担当，并指出“读懂世界、读懂中国”是各国应对百年变局的必答题。中国推进中国式现代化、扩大高水平对外开放、加强党的建设，为全球治理与合作共赢提供借鉴。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>复信以“必答题”提法强调读懂中国，表述侧重回应百年变局。</p></div>
+            <div class="layer"><b>权力</b><p>复信属对外宣介文种，层级高，与扩大开放目标一致。</p></div>
+            <div class="layer"><b>兑现</b><p>无具体资金、考核、名单或标准，仅为方向性表态。</p></div>
+            <div class="layer"><b>商业</b><p>与生意基本无关，普通人难以直接承接。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能复信仅属外交礼仪，实际合作推进有限。</p>
+          <p class="falsify"><b>证伪条件</b>若后续出台具体对外开放合作清单或项目，则判断有误。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#03</span>
+          <span class="badge s-low">信号 弱</span>
+          <span class="badge a-none">无关</span>
+          <span class="len">1083字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/03.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEmlZ50cfgtjN0aVkCt16N261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>《二十大以来重要文献选编》中册出版发行</h3>
+        <p class="brief">经中共中央批准，中共中央党史和文献研究院编辑的《二十大以来重要文献选编》中册由中央文献出版社出版，即日起全国发行。该书收入2024年3月至2025年10月文献86篇、约53万字，其中习近平文稿41篇，16篇首次公开发表。这为全党学习贯彻习近平新时代中国特色社会主义思想提供教材，推动全党团结奋斗。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>文本层：新公开16篇文献，覆盖2024年3月至2025年10月，首次系统汇编此阶段中央文献。</p></div>
+            <div class="layer"><b>权力</b><p>权力层：中共中央批准、党史和文献研究院编辑，属中央级文献出版，与既有政治目标一致。</p></div>
+            <div class="layer"><b>兑现</b><p>兑现层：无资金、考核、名单或标准等硬性兑现指标，仅为文献发行。</p></div>
+            <div class="layer"><b>商业</b><p>商业层：与生意基本无关，属政治学习材料，普通人无直接商业接入点。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能为相关出版印刷、党建培训领域带来少量间接需求。</p>
+          <p class="falsify"><b>证伪条件</b>若后续有配套发行量、采购或培训硬指标公布，则此判断需修正。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#04</span>
+          <span class="badge s-low">信号 弱</span>
+          <span class="badge a-none">无关</span>
+          <span class="len">311字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/04.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEMpqASH4Xg3DWDZ27RhZK261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>王沪宁陪同朝鲜劳动党总书记、国务委员长金正恩访问天津</h3>
+        <p class="brief">12月2日至3日，金正恩在王沪宁陪同下访问天津，参观规划展览馆、天津港、古文化街及有关企业，了解基础设施建设、城市规划、公共文化设施、民生产业发展等做法和经验。金正恩表示中国发展为朝方提供典范，希同中方加强各层级交往。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>报道以“陪同访问”定位，突出参观考察与经验交流，未提具体合作项目或协议。</p></div>
+            <div class="layer"><b>权力</b><p>政治局常委陪同，属党际外交高规格安排，与既有对朝友好目标一致，无冲突。</p></div>
+            <div class="layer"><b>兑现</b><p>全文无资金、考核、名单或标准等兑现性内容，仅为访问活动描述。</p></div>
+            <div class="layer"><b>商业</b><p>与生意基本无关，普通人不具备对接朝方访问成果的渠道。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能此访为后续中朝务实合作铺路，后续出现具体项目安排。</p>
+          <p class="falsify"><b>证伪条件</b>若后续公布中朝具体经贸合作项目或协议，这条判断就是错的。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#05</span>
+          <span class="badge s-mid">信号 中</span>
+          <span class="badge a-watch">观察</span>
+          <span class="len">263字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/05.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEsH2CX2iXvkQ7mJ4ffz8e261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>中央军委印发《关于加强和改进选人用人工作的若干措施》</h3>
+        <p class="brief">中央军委印发《关于加强和改进选人用人工作的若干措施》，从立牢根本遵循、改进考核工作、规范晋升任用、正规交流秩序、强化监督制约等方面提出举措，着力严肃纪律规矩、规范权力运行、树牢用人导向。此举指向军队干部选拔任用环节，提高选人用人科学性公信力。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>文件首次以“若干措施”形式系统规范军队选人用人，覆盖考核、晋升、交流、监督全链条。</p></div>
+            <div class="layer"><b>权力</b><p>中央军委印发，层级高，与全面从严治党、新时代组织路线一致，无冲突。</p></div>
+            <div class="layer"><b>兑现</b><p>有考核、晋升、交流、监督等标准性举措，但无具体数字和名单。</p></div>
+            <div class="layer"><b>商业</b><p>军队内部人事管理，普通人商业机会有限，可关注相关培训或咨询需求。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能仅是内部制度重申，实际执行力度和范围有限。</p>
+          <p class="falsify"><b>证伪条件</b>若后续无配套细则或公开执行案例，则判断其影响为时尚早。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#06</span>
+          <span class="badge s-mid">信号 中</span>
+          <span class="badge a-watch">观察</span>
+          <span class="len">485字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/06.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEVUhtbqfzFMYrIuUKx7Zj261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>我国机械工业持续向新向优 量质齐升</h3>
+        <p class="brief">中国机械工业联合会12月3日数据显示，1至10月专用设备制造业增加值同比增长9.7%、通用设备制造业增长8.2%、电气机械和器材制造业增长7.2%，规模以上机械工业出口交货值同比增长18.5%。瑞典采购商一次订购88台全电动工程机械设备，投放北欧市场。行业运行稳中有进，出口与智能化应用同步推进。</p>
+        <details open>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>以中国机械工业联合会数据口径强调机械工业“量质齐升”，新增出口与AI应用场景表述。</p></div>
+            <div class="layer"><b>权力</b><p>行业联合会发布、媒体转述，属行业运行通报，与既有高质量发展方向一致。</p></div>
+            <div class="layer"><b>兑现</b><p>有增加值与出口交货值增速数字，无资金安排、考核名单或标准文件。</p></div>
+            <div class="layer"><b>商业</b><p>需求端出口订单与智能化设备场景在扩张，普通人可关注设备配套与服务，直接接单门槛高。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能出口交货值高增来自基数或价格因素，终端需求未必同步扩张。</p>
+          <p class="falsify"><b>证伪条件</b>若后续月度数据显示机械工业出口交货值增速回落至个位数，这条判断就是错的。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#07</span>
+          <span class="badge s-high">信号 强</span>
+          <span class="badge a-watch">观察</span>
+          <span class="len">594字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/07.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDER1R1DqRgO60Sn4BivpEO261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>中老铁路开通五年 “黄金大通道”效应持续显现</h3>
+        <p class="brief">中老铁路开通五年，累计发送旅客超8200万人次，开行国际旅客列车超4000列，带动文旅消费增长超35%。跨境货物运输覆盖31个省区市、境外25个国家和地区，进出口货值由月均不足5亿元增至近30亿元。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>以开通五年节点集中展示客货运量、覆盖范围与货值增长数据。</p></div>
+            <div class="layer"><b>权力</b><p>国铁层面发布，与共建“一带一路”目标一致，无冲突。</p></div>
+            <div class="layer"><b>兑现</b><p>有累计客流、货值、覆盖省区市和境外国家数等硬指标。</p></div>
+            <div class="layer"><b>商业</b><p>物流与文旅需求增长，沿线餐饮、咖啡贸易等普通人可参与。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能货值增长主要来自大宗商品过境，沿线小微经营者受益有限。</p>
+          <p class="falsify"><b>证伪条件</b>若沿线产业园区入驻率低、边民互市未放量，则通道效应判断偏乐观。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#08</span>
+          <span class="badge s-mid">信号 中</span>
+          <span class="badge a-watch">观察</span>
+          <span class="len">385字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/08.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDERqh8zg803Z3ciEkSAJ1L261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>我国国际安全执法合作取得扎实成效</h3>
+        <p class="brief">国际刑警组织第94届全体大会在香港闭幕，中方重申参与全球安全治理。今年9月我国发起成立国际打击电信网络诈骗联盟，46国发布联合声明。我国还加强与相关国家合作，将多名境外赌诈犯罪集团主犯、涉毒逃犯押解回国。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>提法从双边合作扩展到发起国际联盟、多边机制，强调46国联合声明。</p></div>
+            <div class="layer"><b>权力</b><p>由部委层级推动，与既有国际执法合作目标一致，无冲突。</p></div>
+            <div class="layer"><b>兑现</b><p>有46国联合声明和押解回国案例，但无具体资金或考核指标。</p></div>
+            <div class="layer"><b>商业</b><p>安全执法合作属公共供给，普通人直接商业接入空间有限。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能联盟声明缺乏执行细则，实际合作深度有限。</p>
+          <p class="falsify"><b>证伪条件</b>若后续无新增联合行动或机制落地，则合作成效被高估。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#09</span>
+          <span class="badge s-low">信号 弱</span>
+          <span class="badge a-watch">观察</span>
+          <span class="len">201字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/09.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEyUzexS7SPZZ7g5WoWvcP261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>国务院新闻办举行“新征程上的奋斗者”中外记者见面会</h3>
+        <p class="brief">12月3日，国务院新闻办举行“新征程上的奋斗者”中外记者见面会，5位农业农村领域代表围绕“科技兴农强农的责任担当”交流，分享玉米单产提升、农业科技富民、新品种示范推广、无人机植保吊运、大模型生物育种等故事，展现“三农”工作者扛牢粮食安全重任、勇攀科技高峰的担当，推动技术落地田间，带动农业增产增收。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>以“奋斗者”见面会形式集中展示农业农村科技进展，突出科技兴农提法。</p></div>
+            <div class="layer"><b>权力</b><p>国务院新闻办主办、中外记者见面会，部级发布平台，与粮食安全目标一致。</p></div>
+            <div class="layer"><b>兑现</b><p>无资金、考核、名单或标准等具体兑现信息，仅故事分享。</p></div>
+            <div class="layer"><b>商业</b><p>展示农业科技需求方向，但无具体供给或商业接口，普通人难直接承接。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能仅是仪式性宣传，无后续政策或资源落地。</p>
+          <p class="falsify"><b>证伪条件</b>若后续出台具体科技兴农资金或试点名单，则弱信号判断错误。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#10</span>
+          <span class="badge s-mid">信号 中</span>
+          <span class="badge a-watch">观察</span>
+          <span class="len">93字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/10.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEJwkctvnLjJ6Xyyzbasb0261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>今年1—10月我国软件业务收入同比增长8.1%</h3>
+        <p class="brief">工业和信息化部数据显示，今年前10个月我国软件业务收入超过13万亿元，同比增长8.1%；软件业务出口585.2亿美元，同比增长12.4%。收入与出口双增，对软件行业从业者与出口企业形成需求支撑。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>口径为软件和信息技术服务业，收入与出口两项指标并列披露。</p></div>
+            <div class="layer"><b>权力</b><p>部委数据发布，属行业运行通报，未与具体考核目标挂钩。</p></div>
+            <div class="layer"><b>兑现</b><p>仅有收入与出口总额，无资金安排、企业名单或标准细则。</p></div>
+            <div class="layer"><b>商业</b><p>需求侧信号，软件出口增长指向海外订单，普通人可关注外包与开发岗位。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能出口增长集中于少数大企业，中小从业者难以直接承接。</p>
+          <p class="falsify"><b>证伪条件</b>若后续公布的分项数据或企业调研显示中小软件企业订单未增，这条判断就是错的。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#11</span>
+          <span class="badge s-mid">信号 中</span>
+          <span class="badge a-watch">观察</span>
+          <span class="len">89字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/11.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEJwkctvnLjJ6Xyyzbasb0261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>今年1—11月全国二手房交易同比增长11.7%</h3>
+        <p class="brief">今年1—11月，全国二手房交易网签面积74689万平方米，同比增长11.7%，增幅较前十个月扩大0.3个百分点。今年全国二手房单月交易量已连续8个月同比增长超过10%。交易量持续放大，方向指向存量房流通环节活跃度上升。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>口径由累计同比转为强调单月连续8个月超10%，突出持续性。</p></div>
+            <div class="layer"><b>权力</b><p>部委级数据发布，属常态统计通报，与既有房地产政策目标不冲突。</p></div>
+            <div class="layer"><b>兑现</b><p>仅有网签面积与同比增速，无资金、考核、名单或标准配套。</p></div>
+            <div class="layer"><b>商业</b><p>需求端存量房流通走强，普通人可关注中介、装修、家居等接单机会。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能网签放量来自低价换量，单笔金额与从业者收入未必同步改善。</p>
+          <p class="falsify"><b>证伪条件</b>若后续单月同比增速回落至10%以下，这条流通活跃的判断就是错的。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#12</span>
+          <span class="badge s-mid">信号 中</span>
+          <span class="badge a-watch">观察</span>
+          <span class="len">122字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/12.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEJwkctvnLjJ6Xyyzbasb0261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>国务院国资委成立第四批中央企业创新联合体</h3>
+        <p class="brief">12月2日，国务院国资委启动中央企业创新联合体升级行动，新建第四批9个联合体，聚焦机器人、低空经济、量子科技等领域。累计已建32个联合体，带动1200余家创新主体协同创新。此举将推动相关领域央企与各类主体协同攻关，影响机器人、低空经济、量子科技等产业链上的企业。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>国资委启动升级行动并新建第四批9个联合体，聚焦机器人、低空经济、量子科技。</p></div>
+            <div class="layer"><b>权力</b><p>国务院国资委层面启动，与既有创新驱动目标一致，无冲突。</p></div>
+            <div class="layer"><b>兑现</b><p>原文未提资金、考核、名单或标准，仅有联合体数量和带动主体数。</p></div>
+            <div class="layer"><b>商业</b><p>属于供给侧协同创新组织，普通人难以直接承接，需观察后续具体项目。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能联合体停留在组织架构层面，缺乏实质资金和项目落地。</p>
+          <p class="falsify"><b>证伪条件</b>若后续公布联合体具体资金投入或项目清单，则判断其缺乏实质落地为错。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#13</span>
+          <span class="badge s-mid">信号 中</span>
+          <span class="badge a-watch">观察</span>
+          <span class="len">105字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/13.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEJwkctvnLjJ6Xyyzbasb0261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>民政部部署做好岁末年初困难群众兜底保障工作</h3>
+        <p class="brief">民政部部署开展“助扶万家”专项行动，要求各地抓实落细取暖救助、临时救助等帮扶措施，统筹做好救助金及价格补贴发放，鼓励有条件的地方在元旦、春节前夕提前发放救助金或生活补贴。此举旨在确保困难群众温暖过冬、安心过年，对困难群众形成兜底保障。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>民政部新提“助扶万家”专项行动，聚焦岁末年初困难群众兜底保障。</p></div>
+            <div class="layer"><b>权力</b><p>民政部部署，属部门层级专项行动，与既有民生保障目标一致。</p></div>
+            <div class="layer"><b>兑现</b><p>要求统筹救助金及价格补贴发放，鼓励提前发放，但无具体金额和考核指标。</p></div>
+            <div class="layer"><b>商业</b><p>属社会保障需求侧，普通人商业机会有限，可关注地方执行中的服务采购。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能地方财政紧张导致提前发放难以落地。</p>
+          <p class="falsify"><b>证伪条件</b>若后续无地方具体发放细则或资金安排，这条判断就是错的。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#14</span>
+          <span class="badge s-low">信号 弱</span>
+          <span class="badge a-none">无关</span>
+          <span class="len">117字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/14.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEJwkctvnLjJ6Xyyzbasb0261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>《2026年黄岩岛海域生态环境状况调查评估报告》发布</h3>
+        <p class="brief">12月3日，《2026年黄岩岛海域生态环境状况调查评估报告》对外发布。报告认为黄岩岛海域生态环境质量优，自然生态系统多样性、稳定性和持续性稳步向好，可为南海乃至更广范围海域内珊瑚及相关物种的种群存续提供重要栖息地与庇护所。该结论指向南海生态保护话语权，对珊瑚相关物种保护议题形成支撑。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>以年度报告形式发布黄岩岛海域生态评估，提法为质量优、稳步向好。</p></div>
+            <div class="layer"><b>权力</b><p>报告由官方对外发布，层级未明，与生态保护既有方向一致。</p></div>
+            <div class="layer"><b>兑现</b><p>原文未出现资金、考核、名单或标准等兑现工具。</p></div>
+            <div class="layer"><b>商业</b><p>与生意基本无关。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能报告仅为例行发布，不改变实际管理或产业安排。</p>
+          <p class="falsify"><b>证伪条件</b>若后续无配套保护措施或产业政策落地，这条判断就是错的。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#15</span>
+          <span class="badge s-mid">信号 中</span>
+          <span class="badge a-watch">观察</span>
+          <span class="len">121字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/15.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEJwkctvnLjJ6Xyyzbasb0261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>“应急使命·2026”大湾区超高层建筑火灾扑救演习举行</h3>
+        <p class="brief">12月3日，“应急使命·2026”大湾区超高层建筑火灾扑救演习在广州举行，聚焦超高层建筑火灾扑救难题，设置AI辅助指挥、人机协同内攻等重点科目，灭火无人机、耐高温机器狗等新质救援装备集中亮相，全面检验超高层建筑火灾事故应急处置能力。演习展示新装备与协同模式，对超高层消防应急装备与技术提出新要求。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>演习提法聚焦“新质救援装备”与AI辅助指挥，突出超高层火灾扑救难题。</p></div>
+            <div class="layer"><b>权力</b><p>应急管理部门主导的演习，层级为区域大湾区，与提升超高层消防能力目标一致。</p></div>
+            <div class="layer"><b>兑现</b><p>原文未提及资金、考核、名单或标准等兑现细节。</p></div>
+            <div class="layer"><b>商业</b><p>商业层涉及超高层消防应急装备与技术需求，普通人直接接入门槛高。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能演习仅为展示性活动，未形成实际采购或推广计划。</p>
+          <p class="falsify"><b>证伪条件</b>若后续无相关装备采购或标准出台，则商业机会判断不成立。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#16</span>
+          <span class="badge s-low">信号 弱</span>
+          <span class="badge a-watch">观察</span>
+          <span class="len">101字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/16.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEJwkctvnLjJ6Xyyzbasb0261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>第四届中国侨智发展大会在福州开幕</h3>
+        <p class="brief">第四届中国侨智发展大会12月3日在福建福州开幕，设置“聚侨育智”“聚侨引智”“聚侨展智”三大板块和十余场特色专场活动。大会旨在推动侨界人才智力与产业需求对接，促进科研攻关、成果转化和项目落地。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>提法延续“聚侨”系列，板块名称微调，位置固定在福州。</p></div>
+            <div class="layer"><b>权力</b><p>大会为侨务引智平台，无文种层级变化，与既有目标无冲突。</p></div>
+            <div class="layer"><b>兑现</b><p>原文未提资金、考核、名单或标准，兑现层无硬信息。</p></div>
+            <div class="layer"><b>商业</b><p>属人才与产业对接的供给端活动，普通人直接承接路径不明确。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能仅属年度例会，实际对接成果有限。</p>
+          <p class="falsify"><b>证伪条件</b>若后续公布具体项目落地或资金安排，这条判断就是错的。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#17</span>
+          <span class="badge s-low">信号 弱</span>
+          <span class="badge a-watch">观察</span>
+          <span class="len">127字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/17.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEJwkctvnLjJ6Xyyzbasb0261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>电影文化嘉年华在山东青岛举办</h3>
+        <p class="brief">由国家电影局指导的“CMG电影文化嘉年华·青岛专场”正在山东青岛举办，以金秋电影季为主题、“电影+”经济消费为切口，现场推介电影新片，打造电影工业体验场景、跟着电影赏非遗品美食、跟着电影去运动等内容。活动以多种形式促进“电影+文商旅体”融合发展，对青岛本地文商旅体消费场景形成带动。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>提法上突出“电影+”经济消费和“电影+文商旅体”融合，位置落在青岛专场。</p></div>
+            <div class="layer"><b>权力</b><p>国家电影局指导，属行业主管部门层面推动，与促消费方向一致，未见冲突。</p></div>
+            <div class="layer"><b>兑现</b><p>原文未出现资金、考核、名单或标准等兑现信息。</p></div>
+            <div class="layer"><b>商业</b><p>侧重消费场景供给，普通人可参与体验但未见可承接的商业入口。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能只是地方性活动，对实际消费拉动有限。</p>
+          <p class="falsify"><b>证伪条件</b>若后续无具体消费数据或商户参与名单公布，这条判断就是错的。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#18</span>
+          <span class="badge s-noise">信号 噪音</span>
+          <span class="badge a-none">无关</span>
+          <span class="len">279字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/18.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDE6FcAvP03q5gEEzoSX3Q8261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>俄称击落超1600架无人机 乌称德驻乌大使馆遭袭击</h3>
+        <p class="brief">俄国防部2日称击落超1600架无人机，乌方称击落超1800架，并称基辅市中心德国驻乌大使馆及能源设施受损。俄方就爱沙尼亚关闭边境口岸将采取反制措施。冲突向外交设施与邻国边境蔓延，波及范围扩大。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>双方各自公布击落无人机数量，乌方新增外交设施受损提法。</p></div>
+            <div class="layer"><b>权力</b><p>国防部与外交部发言人层级表态，与既有军事目标无冲突。</p></div>
+            <div class="layer"><b>兑现</b><p>无资金、考核、名单或标准等兑现细节。</p></div>
+            <div class="layer"><b>商业</b><p>与生意基本无关</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能冲突升级推高能源与物流成本，间接影响贸易。</p>
+          <p class="falsify"><b>证伪条件</b>若后续出现具体制裁清单或能源断供措施，这条判断就是错的。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#19</span>
+          <span class="badge s-low">信号 弱</span>
+          <span class="badge a-none">无关</span>
+          <span class="len">145字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/19.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEFaYhLXWyev08hAKhPNPj261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>塞浦路斯称希望英国主权军事基地撤出</h3>
+        <p class="brief">塞浦路斯总统赫里斯托祖利季斯1日表示，英国在塞主权军事基地是殖民时代遗留问题，希望其撤出。今年3月美以对伊朗军事行动期间，该基地遭无人机袭击，塞方称将就此与英国讨论，但英方表示基地地位不容讨论。塞方诉求面临英方拒绝，基地去留问题仍存分歧。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>塞方将英军基地定性为殖民遗留并公开要求撤出，英方明确拒绝讨论地位问题。</p></div>
+            <div class="layer"><b>权力</b><p>总统层级表态，属双边外交议题，与塞浦路斯既有安全安排存在冲突。</p></div>
+            <div class="layer"><b>兑现</b><p>无资金、考核、名单或标准等具体兑现机制，仅停留在讨论意向。</p></div>
+            <div class="layer"><b>商业</b><p>与生意基本无关</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能塞方表态仅为回应3月基地遇袭的国内压力，不构成实质撤出进程。</p>
+          <p class="falsify"><b>证伪条件</b>若英国与塞浦路斯启动基地地位正式谈判，这条判断就是错的。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#20</span>
+          <span class="badge s-mid">信号 中</span>
+          <span class="badge a-watch">观察</span>
+          <span class="len">160字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/20.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEFaYhLXWyev08hAKhPNPj261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>最强厄尔尼诺将至少持续至明年3月</h3>
+        <p class="brief">世界气象组织3日发布通报，破纪录的厄尔尼诺已对世界许多地区天气和气候产生重大影响，该事件将至少持续至2027年3月。极强厄尔尼诺会显著增加降水、气温和大气环流重大变化的风险，各方正以非同寻常的动员力度应对。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>世界气象组织以通报形式确认厄尔尼诺持续至2027年3月，提法为“破纪录”“非同寻常”。</p></div>
+            <div class="layer"><b>权力</b><p>国际机构发布技术通报，层级为全球气象协调，未与既有目标冲突。</p></div>
+            <div class="layer"><b>兑现</b><p>通报未涉及资金、考核、名单或标准等兑现工具。</p></div>
+            <div class="layer"><b>商业</b><p>影响农业、能源等供给端，普通人难以直接接入。</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能实际影响集中在特定区域，未形成广泛商业机会。</p>
+          <p class="falsify"><b>证伪条件</b>若后续通报下调持续时间或强度，这条判断就是错的。</p>
+        </details>
+      </article>
+      <article class="card">
+        <div class="meta">
+          <span class="no">#21</span>
+          <span class="badge s-low">信号 弱</span>
+          <span class="badge a-none">无关</span>
+          <span class="len">180字</span>
+          <button class="tts-btn play-btn" type="button" data-src="audio/2026-12-03/21.mp3" aria-label="播放本条简报">🔊 播放简报</button>
+          <a class="src" href="https://tv.cctv.com/2026/12/03/VIDEFaYhLXWyev08hAKhPNPj261203.shtml" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>美交通部长承认监管失职致全美停飞</h3>
+        <p class="brief">美国交通部长肖恩·达菲2日在国会听证会承认，上月全美航班大规模停飞由路由器配置错误及对承包商监管不足共同导致，联邦航空管理局和交通部监管未达应有水平，长期投资不足致空管电信基础设施脆弱。11月13日全美地面停飞令持续超4小时，超150万名旅客受影响。此事暴露美国空管系统脆弱性，监管问责压力上升。</p>
+        <details>
+          <summary>四层解读</summary>
+          <div class="layers">
+            <div class="layer"><b>文本</b><p>交通部长在国会听证会承认监管失职，将停飞归因于配置错误与监管不足。</p></div>
+            <div class="layer"><b>权力</b><p>国会听证会场合的部长表态，承认监管未达应有水平，与既有安全目标冲突。</p></div>
+            <div class="layer"><b>兑现</b><p>未提及具体拨款、考核或整改名单，仅有长期投资不足的定性表述。</p></div>
+            <div class="layer"><b>商业</b><p>与生意基本无关</p></div>
+          </div>
+          <p class="against"><b>反方一句</b>但也可能此次承认失职推动空管基础设施投资增加，间接带来相关设备需求。</p>
+          <p class="falsify"><b>证伪条件</b>若后续美国国会或交通部公布具体空管投资计划或监管整改清单，这条判断就是错的。</p>
+        </details>
+      </article>
+
+  
+  <h2>今日资金面<span class="caliber">估算口径 · 非席位真实买卖</span></h2>
+  <div class="flow">
+    <div class="stat"><b class="up">+20.3</b><span>全市场净流入（亿元）</span></div>
+    <div class="stat"><b>电子信息</b><span>流入第一 +29.58 亿</span></div>
+    <div class="stat"><b>金融行业</b><span>流出第一 -22.90 亿</span></div>
+  </div>
+  <div class="grid2">
+    <div class='panel'><h4>行业 · 净流入 Top5</h4><table class='flow-t'><thead><tr><th>板块</th><th>净流入(亿)</th><th>涨跌幅</th></tr></thead><tbody><tr><td>电子信息</td><td class="up">+29.58</td><td class="up">+0.76%</td></tr><tr><td>化工行业</td><td class="up">+23.10</td><td class="up">+1.67%</td></tr><tr><td>煤炭行业</td><td class="up">+20.20</td><td class="down">-0.40%</td></tr><tr><td>机械行业</td><td class="up">+11.46</td><td class="down">-0.21%</td></tr><tr><td>农药化肥</td><td class="up">+10.22</td><td class="up">+0.58%</td></tr></tbody></table></div>
+    <div class='panel'><h4>行业 · 净流出 Top5</h4><table class='flow-t'><thead><tr><th>板块</th><th>净流入(亿)</th><th>涨跌幅</th></tr></thead><tbody><tr><td>金融行业</td><td class="down">-22.90</td><td class="down">-0.52%</td></tr><tr><td>电子器件</td><td class="down">-19.91</td><td class="down">-0.62%</td></tr><tr><td>建筑建材</td><td class="down">-8.57</td><td class="down">-0.15%</td></tr><tr><td>仪器仪表</td><td class="down">-7.59</td><td class="up">+0.12%</td></tr><tr><td>传媒娱乐</td><td class="down">-7.07</td><td class="down">-0.51%</td></tr></tbody></table></div>
+  </div>
+  <div class='panel'><h4>概念 · 净流入 Top5</h4><table class='flow-t'><thead><tr><th>板块</th><th>净流入(亿)</th><th>涨跌幅</th></tr></thead><tbody><tr><td>重组概念</td><td class="up">+35.65</td><td class="up">+0.39%</td></tr><tr><td>军工航天</td><td class="up">+30.51</td><td class="up">+0.79%</td></tr><tr><td>国防军工</td><td class="up">+29.70</td><td class="up">+0.80%</td></tr><tr><td>深圳本地</td><td class="up">+29.33</td><td class="up">+0.20%</td></tr><tr><td>金融改革</td><td class="up">+22.25</td><td class="up">+0.58%</td></tr></tbody></table></div>
+
+  <h2>板块与候选<span class="caliber">规则筛选 · 非推荐</span></h2>
+  
+    <article class="card sector">
+      <div class="meta">
+        <span class="no">电子信息</span>
+        <span class="badge s-high">净流入 +29.58 亿</span>
+        <span class="badge s-mid">+0.76%</span>
+        <span class="len">成分 60 只 → 入选 5</span>
+      </div>
+      <table class="stocks">
+        <thead><tr><th>代码</th><th>名称</th><th>涨跌幅</th><th>成交额(亿)</th><th>市值(亿)</th><th>拥挤度</th><th>K线</th></tr></thead>
+        <tbody><tr><td>002281</td><td>光迅科技</td><td class="up">+6.76%</td><td>111.7</td><td>1024</td><td><span class='dot d-amber'></span>偏热</td><td class='links'><a href='https://stockpage.10jqka.com.cn/002281/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sz002281.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SZ002281' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>002261</td><td>拓维信息</td><td class="up">+0.59%</td><td>106.5</td><td>390</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/002261/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sz002261.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SZ002261' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>002384</td><td>东山精密</td><td class="up">+0.01%</td><td>104.2</td><td>1735</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/002384/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sz002384.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SZ002384' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>600410</td><td>华胜天成</td><td class="down">-4.51%</td><td>106.8</td><td>274</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/600410/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sh600410.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SH600410' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>300394</td><td>天孚通信</td><td class="up">+1.77%</td><td>79.4</td><td>1728</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/300394/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sz300394.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SZ300394' target='_blank' rel='noopener'>雪球</a></td></tr></tbody>
+      </table>
+    </article>
+    <article class="card sector">
+      <div class="meta">
+        <span class="no">化工行业</span>
+        <span class="badge s-high">净流入 +23.10 亿</span>
+        <span class="badge s-mid">+1.67%</span>
+        <span class="len">成分 60 只 → 入选 5</span>
+      </div>
+      <table class="stocks">
+        <thead><tr><th>代码</th><th>名称</th><th>涨跌幅</th><th>成交额(亿)</th><th>市值(亿)</th><th>拥挤度</th><th>K线</th></tr></thead>
+        <tbody><tr><td>002409</td><td>雅克科技</td><td class="up">+1.00%</td><td>30.6</td><td>448</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/002409/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sz002409.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SZ002409' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>300285</td><td>国瓷材料</td><td class="up">+0.50%</td><td>25.2</td><td>421</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/300285/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sz300285.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SZ300285' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>300054</td><td>鼎龙股份</td><td class="up">+1.79%</td><td>22.7</td><td>646</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/300054/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sz300054.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SZ300054' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>600160</td><td>巨化股份</td><td class="up">+1.72%</td><td>19.9</td><td>702</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/600160/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sh600160.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SH600160' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>002709</td><td>天赐材料</td><td class="up">+2.31%</td><td>19.0</td><td>523</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/002709/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sz002709.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SZ002709' target='_blank' rel='noopener'>雪球</a></td></tr></tbody>
+      </table>
+    </article>
+    <article class="card sector">
+      <div class="meta">
+        <span class="no">煤炭行业</span>
+        <span class="badge s-high">净流入 +20.20 亿</span>
+        <span class="badge s-low">-0.40%</span>
+        <span class="len">成分 41 只 → 入选 5</span>
+      </div>
+      <table class="stocks">
+        <thead><tr><th>代码</th><th>名称</th><th>涨跌幅</th><th>成交额(亿)</th><th>市值(亿)</th><th>拥挤度</th><th>K线</th></tr></thead>
+        <tbody><tr><td>000034</td><td>神州数码</td><td class="up">+8.25%</td><td>65.2</td><td>288</td><td><span class='dot d-amber'></span>偏热</td><td class='links'><a href='https://stockpage.10jqka.com.cn/000034/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sz000034.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SZ000034' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>601088</td><td>中国神华</td><td class="down">-0.34%</td><td>13.5</td><td>10830</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/601088/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sh601088.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SH601088' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>600188</td><td>兖矿能源</td><td class="down">-0.12%</td><td>8.8</td><td>1650</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/600188/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sh600188.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SH600188' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>601918</td><td>新集能源</td><td class="up">+2.02%</td><td>2.5</td><td>249</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/601918/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sh601918.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SH601918' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>000933</td><td>神火股份</td><td class="down">-0.73%</td><td>5.8</td><td>489</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/000933/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sz000933.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SZ000933' target='_blank' rel='noopener'>雪球</a></td></tr></tbody>
+      </table>
+    </article>
+  <div class="notice">
+    选股规则：剔除 ST/退市、剔除已涨停、剔除市值 &lt; 50 亿、剔除成交额 &lt; 1 亿，
+    再按「成交额 65% + 涨幅 35%」排序取前 5。**这是机械筛选，不是推荐**，
+    未做基本面判断，也不构成投资建议。
+  </div>
+
+  
+
+  <footer>
+    本页由 T02「新闻联播每日汇总」流水线生成 ｜ 生成时间 2026-12-03 22:24<br>
+    事实均可回溯至央视网原文；解读为观点，不构成任何投资建议。
+  </footer>
+</div>
+<script>
+/* T02 简报语音播放
+ * 音频由 build_audio.py 预生成（神经网络语音），页面只负责播放。
+ * 每条新闻一个「🔊 播放简报」按钮；顶部「连续播放」按顺序播完当天全部。
+ */
+(function () {
+  var bar = document.getElementById('tts-bar');
+  var status = document.getElementById('tts-status');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('article.card'));
+  var buttons = [];
+
+  for (var i = 0; i < cards.length; i++) {
+    var b = cards[i].querySelector('.play-btn');
+    if (b) buttons.push(b);
+  }
+
+  if (!buttons.length) {
+    if (bar) bar.style.display = 'none';
+    return;
+  }
+
+  var audio = new Audio();
+  audio.preload = 'none';
+
+  var gen = 0;
+  var continuous = false;
+  var current = null;
+
+  function highlight(card) {
+    for (var i = 0; i < cards.length; i++) cards[i].classList.remove('speaking');
+    if (card) {
+      card.classList.add('speaking');
+      try { card.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    }
+  }
+
+  function setStatus(t) { if (status) status.textContent = t; }
+
+  function stop() {
+    gen++;
+    continuous = false;
+    current = null;
+    try { audio.pause(); } catch (e) {}
+    audio.removeAttribute('src');
+    highlight(null);
+    setStatus('');
+  }
+
+  function playAt(index, my) {
+    if (my !== gen) return;
+    var btn = buttons[index];
+    if (!btn) { stop(); return; }
+
+    var card = btn.closest('article.card');
+    highlight(card);
+    setStatus('播放中 ' + (index + 1) + '/' + buttons.length);
+
+    audio.src = btn.getAttribute('data-src');
+    audio.onended = function () {
+      if (my !== gen) return;
+      if (continuous && index + 1 < buttons.length) {
+        playAt(index + 1, my);
+      } else {
+        stop();
+      }
+    };
+    audio.onerror = function () {
+      // 语音只保留最近两天，往期页面的按钮会指向已删除的文件
+      stop();
+      setStatus('这条语音已过期（仅当天可听）');
+    };
+
+    var p = audio.play();
+    if (p && p.catch) {
+      p.catch(function () { setStatus('浏览器拦截了自动播放，请再点一次'); });
+    }
+  }
+
+  (function () {
+    for (var i = 0; i < buttons.length; i++) {
+      (function (idx) {
+        buttons[idx].addEventListener('click', function () {
+          stop();
+          var my = gen;
+          playAt(idx, my);
+        });
+      })(i);
+    }
+  })();
+
+  var all = document.getElementById('tts-all');
+  if (all) {
+    all.addEventListener('click', function () {
+      stop();
+      continuous = true;
+      var my = gen;
+      playAt(0, my);
+    });
+  }
+
+  var stopBtn = document.getElementById('tts-stop');
+  if (stopBtn) stopBtn.addEventListener('click', stop);
+
+  window.addEventListener('beforeunload', function () {
+    try { audio.pause(); } catch (e) {}
+  });
+})();
+
+</script>
+</body>
+</html>
