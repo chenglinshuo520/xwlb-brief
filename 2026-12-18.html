@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新闻联播汇总 · 2026-12-18 · 预览</title>
+<style>
+  :root {
+    --bg:#0e1116; --panel:#151a21; --panel2:#1b212a; --line:#262e39;
+    --fg:#e6e9ee; --dim:#9aa5b4; --mid:#c3ccd8;
+    --accent:#6ea8fe; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f5f7fa; --panel:#fff; --panel2:#f0f3f7; --line:#e2e8f0;
+             --fg:#1a2230; --dim:#667085; --mid:#344054; --accent:#2563eb; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .wrap { max-width:860px; margin:0 auto; padding:32px 20px 80px; }
+  header h1 { font-size:24px; margin:0 0 6px; letter-spacing:.5px; }
+  .sub { color:var(--dim); font-size:13px; }
+  .notice { margin:18px 0 26px; padding:12px 14px; border:1px dashed var(--line);
+             border-radius:10px; color:var(--dim); font-size:13px; background:var(--panel); }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:0 0 28px; }
+  .stat { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .stat b { display:block; font-size:22px; color:var(--accent); font-weight:600; }
+  .stat span { font-size:12px; color:var(--dim); }
+  h2 { font-size:15px; letter-spacing:2px; color:var(--dim); font-weight:600;
+        margin:34px 0 14px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+           padding:18px 20px; margin-bottom:14px; }
+  .meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--dim); }
+  .tts-btn { margin:0; background:var(--panel2); border:1px solid var(--line); color:var(--dim);
+              border-radius:99px; padding:2px 10px; font-size:11px; cursor:pointer; line-height:1.6; }
+  .tts-btn:hover { color:var(--accent); border-color:var(--accent); }
+  .card.speaking { outline:2px solid var(--accent); outline-offset:2px; }
+  #tts-bar { position:sticky; top:0; z-index:9; display:flex; gap:8px; align-items:center;
+              flex-wrap:wrap; background:var(--panel); border:1px solid var(--line);
+              border-radius:12px; padding:8px 12px; margin:0 0 18px; font-size:12px; color:var(--dim); }
+  #tts-bar button { background:var(--panel2); border:1px solid var(--line); color:var(--mid);
+                     border-radius:99px; padding:3px 12px; font-size:12px; cursor:pointer; }
+  #tts-bar button:hover { color:var(--accent); border-color:var(--accent); }
+  #tts-bar select { background:var(--panel2); border:1px solid var(--line); color:var(--mid);
+                     border-radius:8px; padding:2px 6px; font-size:12px; }
+  #tts-status { color:var(--accent); }
+  .audio-card { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+                 padding:14px 16px; margin:0 0 18px; }
+  .audio-head { font-size:14px; font-weight:600; margin-bottom:10px; }
+  .audio-card audio { width:100%; height:36px; }
+  .audio-sub { font-size:12px; color:var(--dim); margin-top:8px; }
+  .no { font-family:ui-monospace,Consolas,monospace; color:var(--accent); }
+  .badge { padding:2px 8px; border-radius:99px; font-size:11px; border:1px solid transparent; }
+  .s-high { background:rgba(74,222,128,.12); color:var(--ok); border-color:rgba(74,222,128,.25); }
+  .s-mid  { background:rgba(251,191,36,.12); color:var(--warn); border-color:rgba(251,191,36,.25); }
+  .s-low, .s-noise { background:rgba(148,163,184,.12); color:var(--dim); border-color:var(--line); }
+  .a-in   { background:rgba(110,168,254,.14); color:var(--accent); }
+  .a-watch{ background:rgba(251,191,36,.10); color:var(--warn); }
+  .a-out  { background:rgba(248,113,113,.12); color:var(--bad); }
+  .a-none { background:var(--panel2); color:var(--dim); }
+  .src { margin-left:auto; color:var(--dim); text-decoration:none; }
+  .src:hover { color:var(--accent); }
+  .card h3 { font-size:17px; margin:10px 0 10px; line-height:1.5; }
+  .brief { margin:0 0 12px; color:var(--mid); }
+  details { border-top:1px dashed var(--line); padding-top:10px; }
+  summary { cursor:pointer; color:var(--accent); font-size:13px; outline:none; }
+  .layers { display:grid; gap:8px; margin:12px 0; }
+  .layer { background:var(--panel2); border-radius:9px; padding:9px 12px; }
+  .layer b { color:var(--accent); font-size:12px; margin-right:8px; }
+  .layer p { display:inline; margin:0; color:var(--mid); font-size:14px; }
+  .against, .falsify { font-size:13px; color:var(--dim); margin:6px 0; }
+  .against b, .falsify b { color:var(--warn); margin-right:8px; }
+  ul.rest { list-style:none; padding:0; margin:0; }
+  ul.rest li { display:flex; gap:10px; align-items:baseline; padding:9px 4px;
+                border-bottom:1px solid var(--line); font-size:14px; }
+  .kind { font-size:11px; color:var(--dim); background:var(--panel2);
+           padding:1px 6px; border-radius:4px; flex:none; }
+  ul.rest .t { flex:1; color:var(--mid); }
+  ul.rest .len { flex:none; color:var(--dim); font-size:12px; }
+  /* ---- 资金面 ---- */
+  .caliber { font-size:11px; font-weight:400; letter-spacing:0; color:var(--dim);
+              border:1px solid var(--line); border-radius:99px; padding:1px 8px; margin-left:8px; }
+  .flow { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:720px) { .grid2 { grid-template-columns:1fr; } }
+  .flow .stat b { font-size:19px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px;
+            padding:14px 16px; margin-bottom:12px; }
+  .panel h4 { margin:0 0 8px; font-size:13px; color:var(--dim); font-weight:600; }
+  table.flow-t { width:100%; border-collapse:collapse; font-size:13px; }
+  table.flow-t th { text-align:right; color:var(--dim); font-weight:500; padding:4px 6px; font-size:12px; }
+  table.flow-t th:first-child, table.flow-t td:first-child { text-align:left; }
+  table.flow-t td { padding:5px 6px; text-align:right; color:var(--mid);
+                     border-top:1px solid var(--line); font-variant-numeric:tabular-nums; }
+  .up { color:#ef4444; } .down { color:#22c55e; }
+  table.flow-t td.up { color:#ef4444; } table.flow-t td.down { color:#22c55e; }
+  table.flow-t { table-layout:fixed; }
+  table.flow-t th:nth-child(1), table.flow-t td:nth-child(1) { width:52%; }
+  .sector h3 { display:flex; align-items:center; gap:10px; }
+  .stocks { width:100%; border-collapse:collapse; font-size:13px; margin-top:6px; }
+  .stocks th { text-align:left; color:var(--dim); font-weight:500; font-size:12px;
+                padding:6px 6px; border-bottom:1px solid var(--line); }
+  .stocks td { padding:7px 6px; border-bottom:1px solid var(--line); color:var(--mid);
+                font-variant-numeric:tabular-nums; }
+  .stocks tr:last-child td { border-bottom:none; }
+  .dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; }
+  .d-green { background:#22c55e; } .d-amber { background:#f59e0b; } .d-red { background:#ef4444; }
+  .links a { color:var(--dim); text-decoration:none; margin-right:8px; font-size:12px; }
+  .links a:hover { color:var(--accent); }
+  footer { margin-top:40px; padding-top:18px; border-top:1px solid var(--line);
+            color:var(--dim); font-size:12px; line-height:1.9; }
+  @media (max-width:600px) { .stats { grid-template-columns:repeat(2,1fr); } .flow { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>新闻联播 · 每日汇总</h1>
+    <div class="sub">2026-12-18 ｜ 数据源：央视网《新闻联播》 ｜
+      <a href="index.html" style="color:var(--accent);text-decoration:none">往期归档 →</a></div>
+  </header>
+
+  <div class="notice">
+    条目与正文为真实抓取；解读待生成。
+  </div>
+
+  <div id="tts-bar">
+    <button id="tts-all" type="button">▶ 连续播放</button>
+    <button id="tts-stop" type="button">■ 停止</button>
+    <span id="tts-status"></span>
+    <span style="margin-left:auto;font-size:11px;color:var(--dim)">每条简报独立音频 · 神经网络语音</span>
+  </div>
+
+  
+
+  <div class="stats" style="">
+    <div class="stat"><b>22</b><span>处理单元</span></div>
+    <div class="stat"><b>14</b><span>独立新闻</span></div>
+    <div class="stat"><b>8</b><span>快讯子条</span></div>
+    <div class="stat"><b>7,426</b><span>正文总字数</span></div>
+  </div>
+
+  
+
+  <div class="notice">今日暂无简报与解读：内容生成需要接入模型 API（尚未配置）。以下为全部条目、资金面与板块候选。</div>
+
+  
+  <h2>今日资金面<span class="caliber">估算口径 · 非席位真实买卖</span></h2>
+  <div class="flow">
+    <div class="stat"><b class="down">-114.7</b><span>全市场净流入（亿元）</span></div>
+    <div class="stat"><b>金融行业</b><span>流入第一 +21.70 亿</span></div>
+    <div class="stat"><b>电子信息</b><span>流出第一 -58.42 亿</span></div>
+  </div>
+  <div class="grid2">
+    <div class='panel'><h4>行业 · 净流入 Top5</h4><table class='flow-t'><thead><tr><th>板块</th><th>净流入(亿)</th><th>涨跌幅</th></tr></thead><tbody><tr><td>金融行业</td><td class="up">+21.70</td><td class="up">+0.45%</td></tr><tr><td>电力行业</td><td class="up">+21.30</td><td class="up">+0.63%</td></tr><tr><td>酒店旅游</td><td class="up">+17.58</td><td class="up">+0.69%</td></tr><tr><td>家电行业</td><td class="up">+9.91</td><td class="up">+0.57%</td></tr><tr><td>酿酒行业</td><td class="up">+7.98</td><td class="up">+1.64%</td></tr></tbody></table></div>
+    <div class='panel'><h4>行业 · 净流出 Top5</h4><table class='flow-t'><thead><tr><th>板块</th><th>净流入(亿)</th><th>涨跌幅</th></tr></thead><tbody><tr><td>电子信息</td><td class="down">-58.42</td><td class="down">-1.05%</td></tr><tr><td>电子器件</td><td class="down">-32.52</td><td class="down">-0.83%</td></tr><tr><td>机械行业</td><td class="down">-24.63</td><td class="down">-0.88%</td></tr><tr><td>有色金属</td><td class="down">-19.08</td><td class="down">-0.60%</td></tr><tr><td>仪器仪表</td><td class="down">-10.44</td><td class="down">-0.66%</td></tr></tbody></table></div>
+  </div>
+  <div class='panel'><h4>概念 · 净流入 Top5</h4><table class='flow-t'><thead><tr><th>板块</th><th>净流入(亿)</th><th>涨跌幅</th></tr></thead><tbody><tr><td>保险重仓</td><td class="up">+52.79</td><td class="up">+0.81%</td></tr><tr><td>基金重仓</td><td class="up">+35.34</td><td class="up">+0.66%</td></tr><tr><td>融资融券</td><td class="up">+27.03</td><td class="up">+0.48%</td></tr><tr><td>白酒概念</td><td class="up">+24.33</td><td class="up">+1.68%</td></tr><tr><td>含H股</td><td class="up">+24.27</td><td class="up">+0.59%</td></tr></tbody></table></div>
+
+  <h2>板块与候选<span class="caliber">规则筛选 · 非推荐</span></h2>
+  
+    <article class="card sector">
+      <div class="meta">
+        <span class="no">金融行业</span>
+        <span class="badge s-high">净流入 +21.70 亿</span>
+        <span class="badge s-mid">+0.45%</span>
+        <span class="len">成分 51 只 → 入选 5</span>
+      </div>
+      <table class="stocks">
+        <thead><tr><th>代码</th><th>名称</th><th>涨跌幅</th><th>成交额(亿)</th><th>市值(亿)</th><th>拥挤度</th><th>K线</th></tr></thead>
+        <tbody><tr><td>600036</td><td>招商银行</td><td class="up">+1.28%</td><td>32.2</td><td>10789</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/600036/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sh600036.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SH600036' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>601398</td><td>工商银行</td><td class="up">+0.46%</td><td>29.9</td><td>31114</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/601398/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sh601398.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SH601398' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>601318</td><td>中国平安</td><td class="up">+0.43%</td><td>23.9</td><td>9722</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/601318/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sh601318.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SH601318' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>601288</td><td>农业银行</td><td class="up">+0.82%</td><td>21.8</td><td>25829</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/601288/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sh601288.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SH601288' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>601939</td><td>建设银行</td><td class="up">+1.14%</td><td>16.9</td><td>30215</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/601939/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sh601939.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SH601939' target='_blank' rel='noopener'>雪球</a></td></tr></tbody>
+      </table>
+    </article>
+    <article class="card sector">
+      <div class="meta">
+        <span class="no">电力行业</span>
+        <span class="badge s-high">净流入 +21.30 亿</span>
+        <span class="badge s-mid">+0.63%</span>
+        <span class="len">成分 60 只 → 入选 5</span>
+      </div>
+      <table class="stocks">
+        <thead><tr><th>代码</th><th>名称</th><th>涨跌幅</th><th>成交额(亿)</th><th>市值(亿)</th><th>拥挤度</th><th>K线</th></tr></thead>
+        <tbody><tr><td>600900</td><td>长江电力</td><td class="up">+0.23%</td><td>26.7</td><td>7448</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/600900/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sh600900.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SH600900' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>600726</td><td>华电能源</td><td class="up">+9.18%</td><td>9.9</td><td>348</td><td><span class='dot d-red'></span>过热</td><td class='links'><a href='https://stockpage.10jqka.com.cn/600726/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sh600726.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SH600726' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>001896</td><td>豫能控股</td><td class="up">+6.30%</td><td>10.8</td><td>131</td><td><span class='dot d-amber'></span>偏热</td><td class='links'><a href='https://stockpage.10jqka.com.cn/001896/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sz001896.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SZ001896' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>000993</td><td>闽东电力</td><td class="up">+3.79%</td><td>11.0</td><td>59</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/000993/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sz000993.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SZ000993' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>601991</td><td>大唐发电</td><td class="up">+1.85%</td><td>10.3</td><td>816</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/601991/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sh601991.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SH601991' target='_blank' rel='noopener'>雪球</a></td></tr></tbody>
+      </table>
+    </article>
+    <article class="card sector">
+      <div class="meta">
+        <span class="no">酒店旅游</span>
+        <span class="badge s-high">净流入 +17.58 亿</span>
+        <span class="badge s-mid">+0.69%</span>
+        <span class="len">成分 35 只 → 入选 5</span>
+      </div>
+      <table class="stocks">
+        <thead><tr><th>代码</th><th>名称</th><th>涨跌幅</th><th>成交额(亿)</th><th>市值(亿)</th><th>拥挤度</th><th>K线</th></tr></thead>
+        <tbody><tr><td>601888</td><td>中国中免</td><td class="up">+1.22%</td><td>12.7</td><td>1086</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/601888/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sh601888.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SH601888' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>002558</td><td>巨人网络</td><td class="down">-1.44%</td><td>5.3</td><td>351</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/002558/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sz002558.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SZ002558' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>300144</td><td>宋城演艺</td><td class="up">+0.59%</td><td>3.0</td><td>134</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/300144/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sz300144.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SZ300144' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>603099</td><td>长白山</td><td class="down">-0.10%</td><td>2.0</td><td>84</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/603099/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sh603099.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SH603099' target='_blank' rel='noopener'>雪球</a></td></tr><tr><td>600754</td><td>锦江酒店</td><td class="up">+0.27%</td><td>1.7</td><td>239</td><td><span class='dot d-green'></span>温和</td><td class='links'><a href='https://stockpage.10jqka.com.cn/600754/' target='_blank' rel='noopener'>同花顺</a><a href='https://quote.eastmoney.com/sh600754.html' target='_blank' rel='noopener'>东财</a><a href='https://xueqiu.com/S/SH600754' target='_blank' rel='noopener'>雪球</a></td></tr></tbody>
+      </table>
+    </article>
+  <div class="notice">
+    选股规则：剔除 ST/退市、剔除已涨停、剔除市值 &lt; 50 亿、剔除成交额 &lt; 1 亿，
+    再按「成交额 65% + 涨幅 35%」排序取前 5。**这是机械筛选，不是推荐**，
+    未做基本面判断，也不构成投资建议。
+  </div>
+
+  <h2>全部条目（按播出顺序）</h2><ul class="rest">
+        <li>
+          <span class="no">#01</span>
+          <span class="kind">新闻</span>
+          <span class="t">中央农村工作会议在京召开 习近平对做好“三农”工作作出重要指示</span>
+          <span class="len">1716字</span>
+        </li>
+        <li>
+          <span class="no">#02</span>
+          <span class="kind">新闻</span>
+          <span class="t">人民日报社论：持续筑牢发展基础，推动农业农村现代化</span>
+          <span class="len">61字</span>
+        </li>
+        <li>
+          <span class="no">#03</span>
+          <span class="kind">新闻</span>
+          <span class="t">央视快评：强化重农意识 厚植爱农情怀 提高强农本领</span>
+          <span class="len">53字</span>
+        </li>
+        <li>
+          <span class="no">#04</span>
+          <span class="kind">新闻</span>
+          <span class="t">中央军委主席习近平签署命令 发布《中外联合军事训练条例》</span>
+          <span class="len">326字</span>
+        </li>
+        <li>
+          <span class="no">#05</span>
+          <span class="kind">新闻</span>
+          <span class="t">中央军委主席习近平签署命令 发布《军队卫生条例》</span>
+          <span class="len">290字</span>
+        </li>
+        <li>
+          <span class="no">#06</span>
+          <span class="kind">新闻</span>
+          <span class="t">电视专题片《运筹帷幄谋大势 自信从容显担当——习近平主席赴美国出席二十国集团领导人第二十一次峰会纪实》今晚播出</span>
+          <span class="len">266字</span>
+        </li>
+        <li>
+          <span class="no">#07</span>
+          <span class="kind">新闻</span>
+          <span class="t">国务院举行宪法宣誓仪式 李强总理监誓</span>
+          <span class="len">576字</span>
+        </li>
+        <li>
+          <span class="no">#08</span>
+          <span class="kind">新闻</span>
+          <span class="t">王沪宁主持召开全国政协主席会议</span>
+          <span class="len">920字</span>
+        </li>
+        <li>
+          <span class="no">#09</span>
+          <span class="kind">新闻</span>
+          <span class="t">王沪宁将访问越南、柬埔寨</span>
+          <span class="len">81字</span>
+        </li>
+        <li>
+          <span class="no">#10</span>
+          <span class="kind">新闻</span>
+          <span class="t">【学习贯彻党的二十届五中全会精神】基层宣讲形式多样 推动全会精神深入人心</span>
+          <span class="len">556字</span>
+        </li>
+        <li>
+          <span class="no">#11</span>
+          <span class="kind">新闻</span>
+          <span class="t">《基层卫生健康发展“十五五”规划》发布</span>
+          <span class="len">342字</span>
+        </li>
+        <li>
+          <span class="no">#12</span>
+          <span class="kind">新闻</span>
+          <span class="t">今年我国能源生产总量达52亿吨标准煤</span>
+          <span class="len">320字</span>
+        </li>
+        <li>
+          <span class="no">#13</span>
+          <span class="kind">新闻</span>
+          <span class="t">工业经济平稳增长 高端制造支撑明显</span>
+          <span class="len">509字</span>
+        </li>
+        <li>
+          <span class="no">#14</span>
+          <span class="kind">快讯</span>
+          <span class="t">11月末全国普惠型涉农贷款余额同比增长5.85%</span>
+          <span class="len">102字</span>
+        </li>
+        <li>
+          <span class="no">#15</span>
+          <span class="kind">快讯</span>
+          <span class="t">前11个月邮政行业寄递业务量同比增长3.0%</span>
+          <span class="len">98字</span>
+        </li>
+        <li>
+          <span class="no">#16</span>
+          <span class="kind">快讯</span>
+          <span class="t">会宁5.8级地震烈度图发布</span>
+          <span class="len">96字</span>
+        </li>
+        <li>
+          <span class="no">#17</span>
+          <span class="kind">快讯</span>
+          <span class="t">新一轮雨雪冰冻天气来袭 须注意防范</span>
+          <span class="len">136字</span>
+        </li>
+        <li>
+          <span class="no">#18</span>
+          <span class="kind">新闻</span>
+          <span class="t">日本政府今天通过新版“安保三文件” “再军事化”动向遭批评</span>
+          <span class="len">353字</span>
+        </li>
+        <li>
+          <span class="no">#19</span>
+          <span class="kind">快讯</span>
+          <span class="t">俄总统称北约持续对俄采取侵略性行为</span>
+          <span class="len">170字</span>
+        </li>
+        <li>
+          <span class="no">#20</span>
+          <span class="kind">快讯</span>
+          <span class="t">伊朗外长称不会向经济压力屈服</span>
+          <span class="len">112字</span>
+        </li>
+        <li>
+          <span class="no">#21</span>
+          <span class="kind">快讯</span>
+          <span class="t">强降雨致加沙超50万流离失所者受灾</span>
+          <span class="len">155字</span>
+        </li>
+        <li>
+          <span class="no">#22</span>
+          <span class="kind">快讯</span>
+          <span class="t">能源冲击加大通胀压力 欧洲央行再加息</span>
+          <span class="len">188字</span>
+        </li></ul>
+
+  <footer>
+    本页由 T02「新闻联播每日汇总」流水线生成 ｜ 生成时间 2026-12-18 20:18<br>
+    事实均可回溯至央视网原文；解读为观点，不构成任何投资建议。
+  </footer>
+</div>
+<script>
+/* T02 简报语音播放
+ * 音频由 build_audio.py 预生成（神经网络语音），页面只负责播放。
+ * 每条新闻一个「🔊 播放简报」按钮；顶部「连续播放」按顺序播完当天全部。
+ */
+(function () {
+  var bar = document.getElementById('tts-bar');
+  var status = document.getElementById('tts-status');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('article.card'));
+  var buttons = [];
+
+  for (var i = 0; i < cards.length; i++) {
+    var b = cards[i].querySelector('.play-btn');
+    if (b) buttons.push(b);
+  }
+
+  if (!buttons.length) {
+    if (bar) bar.style.display = 'none';
+    return;
+  }
+
+  var audio = new Audio();
+  audio.preload = 'none';
+
+  var gen = 0;
+  var continuous = false;
+  var current = null;
+
+  function highlight(card) {
+    for (var i = 0; i < cards.length; i++) cards[i].classList.remove('speaking');
+    if (card) {
+      card.classList.add('speaking');
+      try { card.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    }
+  }
+
+  function setStatus(t) { if (status) status.textContent = t; }
+
+  function stop() {
+    gen++;
+    continuous = false;
+    current = null;
+    try { audio.pause(); } catch (e) {}
+    audio.removeAttribute('src');
+    highlight(null);
+    setStatus('');
+  }
+
+  function playAt(index, my) {
+    if (my !== gen) return;
+    var btn = buttons[index];
+    if (!btn) { stop(); return; }
+
+    var card = btn.closest('article.card');
+    highlight(card);
+    setStatus('播放中 ' + (index + 1) + '/' + buttons.length);
+
+    audio.src = btn.getAttribute('data-src');
+    audio.onended = function () {
+      if (my !== gen) return;
+      if (continuous && index + 1 < buttons.length) {
+        playAt(index + 1, my);
+      } else {
+        stop();
+      }
+    };
+    audio.onerror = function () {
+      // 语音只保留最近两天，往期页面的按钮会指向已删除的文件
+      stop();
+      setStatus('这条语音已过期（仅当天可听）');
+    };
+
+    var p = audio.play();
+    if (p && p.catch) {
+      p.catch(function () { setStatus('浏览器拦截了自动播放，请再点一次'); });
+    }
+  }
+
+  (function () {
+    for (var i = 0; i < buttons.length; i++) {
+      (function (idx) {
+        buttons[idx].addEventListener('click', function () {
+          stop();
+          var my = gen;
+          playAt(idx, my);
+        });
+      })(i);
+    }
+  })();
+
+  var all = document.getElementById('tts-all');
+  if (all) {
+    all.addEventListener('click', function () {
+      stop();
+      continuous = true;
+      var my = gen;
+      playAt(0, my);
+    });
+  }
+
+  var stopBtn = document.getElementById('tts-stop');
+  if (stopBtn) stopBtn.addEventListener('click', stop);
+
+  window.addEventListener('beforeunload', function () {
+    try { audio.pause(); } catch (e) {}
+  });
+})();
+
+</script>
+</body>
+</html>
